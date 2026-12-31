@@ -1,0 +1,1195 @@
+:root {
+  --bg-top: #050816;
+  --bg-mid: #0e1230;
+  --bg-bottom: #1c123a;
+  --gold: #ffd166;
+  --amber: #ff9f43;
+  --rose: #ff6b9d;
+  --lavender: #c77dff;
+  --cyan: #64dfdf;
+  --text-main: #f8f7ff;
+  --text-muted: #cbc7e8;
+  --glass-bg: rgba(16, 18, 42, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: #02030a;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Portrait Phone Container: full-bleed on phones, centered 9:19.5 frame on desktop */
+.phone-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 430px;
+  max-height: 932px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 100%, var(--bg-bottom) 0%, var(--bg-mid) 48%, var(--bg-top) 100%);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+}
+
+@media (min-width: 500px) {
+  .phone-stage {
+    height: min(94vh, 860px);
+    border-radius: 34px;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+#skyCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sky-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 35% at 25% 88%, rgba(255, 107, 157, 0.13), transparent 70%),
+    radial-gradient(ellipse 70% 35% at 80% 78%, rgba(199, 125, 255, 0.13), transparent 70%),
+    radial-gradient(ellipse 95% 24% at 50% 100%, rgba(255, 159, 67, 0.15), transparent 70%);
+}
+
+/* Top HUD */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 18px 18px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+  pointer-events: auto;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(255, 209, 102, 0.14);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+/* Stage Layers */
+.stage-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.stage-layer.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==================== STAGE 1: CUTE DOG POPUP ==================== */
+.dog-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dog-popup-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(100%);
+  animation: dogPeekAndStand 2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+.dog-popup-wrap.exit {
+  animation: dogSlideDown 0.45s ease-in forwards;
+}
+
+.speech-bubble {
+  position: relative;
+  width: min(84%, 310px);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  border-radius: 22px;
+  background: rgba(255, 252, 246, 0.96);
+  color: #241b35;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.88) translateY(10px);
+  animation: bubblePopIn 0.45s cubic-bezier(0.22, 1.25, 0.36, 1) 1.55s forwards;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 13px 12px 0 12px;
+  border-style: solid;
+  border-color: rgba(255, 252, 246, 0.96) transparent transparent transparent;
+}
+
+.bubble-hi {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #d6336c;
+  line-height: 1.1;
+}
+
+.bubble-sub {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #463a5c;
+}
+
+.cta-pill {
+  margin-top: 14px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6b9d, #ff9f43);
+  box-shadow: 0 8px 22px rgba(255, 107, 157, 0.42);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.cta-pill:active {
+  transform: scale(0.95);
+}
+
+.cute-dog {
+  width: 215px;
+  margin-bottom: -4px;
+}
+
+.dog-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 0 24px rgba(255, 209, 102, 0.22));
+  animation: puppyAlive 2.6s ease-in-out 2.1s infinite;
+}
+
+@keyframes puppyAlive {
+  0%, 100% {
+    transform: translateY(0) scaleY(1) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-4px) scaleY(1.015) rotate(-1.2deg);
+  }
+  65% {
+    transform: translateY(-2px) scaleY(1.01) rotate(1.2deg);
+  }
+}
+
+.dog-tail {
+  transform-origin: 204px 202px;
+  animation: wagTail 0.42s ease-in-out infinite alternate;
+}
+
+.dog-head {
+  transform-origin: 140px 150px;
+  animation: headTilt 2.6s ease-in-out infinite alternate;
+}
+
+.dog-ear-left {
+  transform-origin: 78px 86px;
+  animation: earWiggleL 2.2s ease-in-out infinite alternate;
+}
+
+.dog-ear-right {
+  transform-origin: 202px 86px;
+  animation: earWiggleR 2.2s ease-in-out infinite alternate;
+}
+
+.dog-eyes {
+  transform-origin: 140px 96px;
+  animation: blinkEyes 3.8s infinite;
+}
+
+/* ==================== STAGE 2: SINGLE ROCKET ==================== */
+.rocket-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 96px 24px 52px;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.rocket-prompt h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.recipient-name {
+  background: linear-gradient(135deg, #ffd166 0%, #ff6b9d 60%, #c77dff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rocket-prompt p {
+  margin-top: 10px;
+  font-size: 0.96rem;
+  color: var(--text-muted);
+}
+
+.scroll-down-cue {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold);
+  background: rgba(255, 209, 102, 0.12);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  animation: gentleBob 1.5s ease-in-out infinite;
+}
+
+.hero-rocket-btn {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 26px;
+  transition: transform 0.2s ease;
+}
+
+.hero-rocket-btn:active {
+  transform: scale(0.94);
+}
+
+.rocket-pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  transform: translate(-50%, -58%);
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.28), transparent 70%);
+  animation: pulseGlow 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hero-rocket-svg {
+  width: 78px;
+  height: 126px;
+  filter: drop-shadow(0 10px 24px rgba(255, 107, 157, 0.45));
+  animation: gentleBob 2.2s ease-in-out infinite;
+}
+
+.fuse-spark {
+  animation: flicker 0.35s ease-in-out infinite alternate;
+}
+
+.tap-label {
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1f142e;
+  background: linear-gradient(135deg, #ffd166, #ff9f43);
+  box-shadow: 0 8px 24px rgba(255, 159, 67, 0.45);
+}
+
+.flying-rocket {
+  position: absolute;
+  z-index: 25;
+  width: 56px;
+  height: 92px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(255, 209, 102, 0.95));
+}
+
+/* ==================== STAGE 3: CELEBRATION SKY & SCROLLABLE SECTIONS ==================== */
+.celebration-stage {
+  pointer-events: none;
+  overflow-y: hidden;
+}
+
+.celebration-stage.active {
+  pointer-events: auto;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.sky-hero-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+.sky-bottom-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.sky-bottom-controls > * {
+  pointer-events: auto;
+}
+
+.sky-bottom-controls .scroll-down-cue {
+  margin-top: 0;
+  text-decoration: none;
+}
+
+.new-year-banner {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  right: 16px;
+  z-index: 15;
+  text-align: center;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(14, 16, 40, 0.58);
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  backdrop-filter: blur(8px);
+  animation: fadeSlideDown 0.7s ease forwards;
+}
+
+.new-year-banner.hidden {
+  display: none;
+}
+
+.new-year-banner h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.new-year-banner p {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.floating-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Candle-Light Balloons / Sky Lanterns */
+.lantern {
+  position: absolute;
+  top: 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: floatUp linear infinite, sway ease-in-out infinite;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.lantern-body {
+  position: relative;
+  width: 48px;
+  height: 64px;
+  border-radius: 24px 24px 10px 10px;
+  background: radial-gradient(circle at 50% 72%, #fff3c4 0%, #ffb347 45%, #e85d04 88%, #9d0208 100%);
+  box-shadow:
+    0 0 22px rgba(255, 159, 67, 0.7),
+    0 0 46px rgba(255, 111, 0, 0.38),
+    inset 0 -8px 14px rgba(255, 240, 180, 0.65);
+  border: 1px solid rgba(255, 224, 153, 0.45);
+}
+
+.lantern-flame {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 16px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(circle, #ffffff 15%, #ffe066 60%, #ff7b00 100%);
+  box-shadow: 0 0 14px 5px rgba(255, 214, 102, 0.85);
+  animation: flicker 1s ease-in-out infinite alternate;
+}
+
+.lantern-rim {
+  width: 30px;
+  height: 4px;
+  border-radius: 0 0 5px 5px;
+  background: #4a2010;
+}
+
+.lantern-tag {
+  margin-top: 5px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 12, 30, 0.72);
+  border: 1px solid rgba(255, 209, 102, 0.4);
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* Couple Polaroid Photo Balloons */
+.photo-balloon {
+  position: absolute;
+  top: 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: floatUp linear infinite, sway ease-in-out infinite;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+.balloon-orb {
+  position: relative;
+  width: 52px;
+  height: 62px;
+  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+  box-shadow:
+    inset -7px -10px 18px rgba(0, 0, 0, 0.25),
+    inset 9px 10px 16px rgba(255, 255, 255, 0.4),
+    0 0 20px rgba(255, 107, 157, 0.35);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.balloon-orb.bursting {
+  animation: balloonPop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.photo-balloon.burst-done {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.balloon-orb::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 6px;
+  background: inherit;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.balloon-string {
+  width: 1.5px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.polaroid-mini {
+  width: 84px;
+  padding: 5px 5px 9px;
+  background: #fffdf9;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  transform: rotate(-3deg);
+}
+
+.polaroid-thumb {
+  width: 100%;
+  height: 66px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #231942;
+}
+
+.polaroid-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.polaroid-caption {
+  margin-top: 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #2b2340;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.replay-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.replay-btn.hidden,
+.scroll-down-cue.hidden {
+  display: none;
+}
+
+/* ==================== SCROLLABLE POLAROID MEMORIES ==================== */
+.memories-section,
+.couple-finale-section {
+  position: relative;
+  z-index: 12;
+  padding: 44px 18px 48px;
+  background: linear-gradient(to bottom, rgba(7, 10, 28, 0.86), rgba(14, 16, 42, 0.94));
+}
+
+.memories-section.hidden,
+.couple-finale-section.hidden {
+  display: none;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.section-header h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff6df;
+  margin-top: 6px;
+}
+
+.section-header p {
+  margin-top: 4px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.polaroid-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+.polaroid-card {
+  width: 100%;
+  padding: 10px 10px 16px;
+  border-radius: 8px;
+  background: #fffdf9;
+  color: #241b35;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+  cursor: pointer;
+  text-align: left;
+  border: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.polaroid-card:nth-child(odd) {
+  transform: rotate(-1.2deg);
+}
+
+.polaroid-card:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.polaroid-card:hover,
+.polaroid-card:active {
+  transform: rotate(0deg) scale(1.02);
+  box-shadow: 0 20px 42px rgba(255, 107, 157, 0.28);
+}
+
+.polaroid-card-img {
+  width: 100%;
+  height: 260px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #231942;
+}
+
+.polaroid-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.polaroid-card-body {
+  padding: 10px 4px 0;
+}
+
+.polaroid-card-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #d6336c;
+}
+
+.polaroid-card-quote {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: #463a5c;
+  font-style: italic;
+}
+
+.section-scroll-next {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.section-scroll-next .scroll-down-cue {
+  text-decoration: none;
+}
+
+/* ==================== MINIATURE COUPLE HUG FINALE ==================== */
+.couple-finale-section {
+  padding-top: 24px;
+  padding-bottom: 64px;
+  background: linear-gradient(to bottom, rgba(14, 16, 42, 0.94), rgba(24, 14, 48, 0.98));
+}
+
+.mini-scene {
+  position: relative;
+  padding: 22px 16px 24px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 209, 102, 0.28);
+  text-align: center;
+  overflow: hidden;
+}
+
+.mini-hearts {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+  animation: gentleBob 2s ease-in-out infinite;
+}
+
+.mini-couple-svg {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.mini-girl {
+  animation: girlRunAndHug 4.6s ease-in-out infinite;
+}
+
+.mini-boy {
+  animation: boyCatchAndHug 4.6s ease-in-out infinite;
+}
+
+.girl-leg-1 {
+  transform-origin: 75px 108px;
+  animation: legRunA 0.35s ease-in-out infinite alternate;
+}
+
+.girl-leg-2 {
+  transform-origin: 85px 108px;
+  animation: legRunB 0.35s ease-in-out infinite alternate;
+}
+
+.hug-heart {
+  transform-origin: 168px 20px;
+  animation: hugHeartPop 4.6s ease-in-out infinite;
+}
+
+.finale-caption {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* ==================== KISS MARK OVERLAY & QUOTE ANIMATION ==================== */
+.kiss-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(12, 6, 22, 0.32);
+}
+
+.kiss-overlay.hidden {
+  display: none;
+}
+
+.kiss-stamp {
+  font-size: 5.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 28px rgba(255, 77, 109, 0.9));
+  animation: kissStampPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.kiss-ring {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 107, 157, 0.85);
+  animation: kissRingExpand 0.55s ease-out forwards;
+}
+
+.modal-message.animate-quote {
+  animation: quoteReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Wish Modal */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(4, 6, 18, 0.72);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.modal-backdrop.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wish-card {
+  position: relative;
+  width: 100%;
+  padding: 26px 20px 22px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(28, 25, 62, 0.94), rgba(14, 15, 38, 0.97));
+  border: 1px solid rgba(255, 209, 102, 0.38);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.68);
+  text-align: center;
+  transform: scale(1) translateY(0);
+  transition: transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.modal-backdrop.hidden .wish-card {
+  transform: scale(0.82) translateY(18px);
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.modal-badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--gold);
+  background: rgba(255, 209, 102, 0.14);
+  border: 1px solid rgba(255, 209, 102, 0.32);
+  margin-bottom: 12px;
+}
+
+.modal-media {
+  margin: 0 auto 14px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 4px solid #fffdf9;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.modal-media.hidden {
+  display: none;
+}
+
+.modal-media img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.modal-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #fff6df;
+  margin-bottom: 8px;
+}
+
+.modal-message {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.modal-footer {
+  margin-top: 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--rose);
+}
+
+/* ==================== KEYFRAMES ==================== */
+@keyframes dogPeekAndStand {
+  0% {
+    transform: translateY(100%);
+  }
+  28% {
+    transform: translateY(44%);
+  }
+  56% {
+    transform: translateY(44%);
+  }
+  84% {
+    transform: translateY(-3%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes bubblePopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dogSlideDown {
+  0% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes wagTail {
+  0% {
+    transform: rotate(-10deg);
+  }
+  100% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes headTilt {
+  0% {
+    transform: rotate(-2.5deg) translateY(0);
+  }
+  100% {
+    transform: rotate(2.5deg) translateY(-2px);
+  }
+}
+
+@keyframes earWiggleL {
+  0% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes earWiggleR {
+  0% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes blinkEyes {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    transform: translate(-50%, -58%) scale(0.95);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate(-50%, -58%) scale(1.22);
+    opacity: 1;
+  }
+}
+
+@keyframes gentleBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes fadeSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(-100vh - 240px));
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  0%, 100% {
+    margin-left: -10px;
+  }
+  50% {
+    margin-left: 10px;
+  }
+}
+
+@keyframes balloonPop {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.42);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+}
+
+@keyframes kissStampPop {
+  0% {
+    transform: scale(2.4) rotate(-18deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(0.95) rotate(6deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.12) rotate(-4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@keyframes kissRingExpand {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes quoteReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+    letter-spacing: 0.04em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: normal;
+  }
+}
+
+@keyframes girlRunAndHug {
+  0% {
+    transform: translateX(-35px) translateY(0);
+  }
+  38% {
+    transform: translateX(88px) translateY(-4px);
+  }
+  50% {
+    transform: translateX(96px) translateY(-6px) rotate(4deg);
+  }
+  82% {
+    transform: translateX(96px) translateY(-2px) rotate(2deg);
+  }
+  100% {
+    transform: translateX(-35px) translateY(0);
+  }
+}
+
+@keyframes boyCatchAndHug {
+  0%, 32% {
+    transform: translateX(0) rotate(0deg);
+  }
+  48%, 82% {
+    transform: translateX(-14px) rotate(-3deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes legRunA {
+  0% { transform: rotate(-18deg); }
+  100% { transform: rotate(18deg); }
+}
+
+@keyframes legRunB {
+  0% { transform: rotate(18deg); }
+  100% { transform: rotate(-18deg); }
+}
+
+@keyframes hugHeartPop {
+  0%, 42% {
+    opacity: 0;
+    transform: scale(0.2) translateY(14px);
+  }
+  55%, 78% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-4px);
+  }
+  92%, 100% {
+    opacity: 0;
+    transform: scale(0.6) translateY(-16px);
+  }
+}
+
+@keyframes flicker {
+  0% {
+    transform: translateX(-50%) scale(0.9);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(-50%) scale(1.1);
+    opacity: 1;
+  }
+}
